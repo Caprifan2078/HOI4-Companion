@@ -1,0 +1,14 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {referenceSuite}=require('../src/reference-suite.cjs');
+const {referenceStore}=require('../src/reference-store.cjs');
+const suite=referenceSuite(),key='hoi4.doctrineSuite.v1';
+function memory(){let map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}}
+const sample=(i=0)=>({schema:'hoi4-doctrine-reference-v1',gameConditions:'fixture '+i,source:'synthetic',composition:{test_unit:9},grand:'test_doctrine',path:{},lar:true,rows:[{key:'org',observed:20,model:20}]});
+test('persist, reopen and deduplicate',()=>{let d=memory(),a=referenceStore(suite,d);assert.equal(a.mode,'ready');a.write([sample(),sample()]);assert.deepEqual(referenceStore(suite,d).initial,[suite.clean(sample())]);});
+test('import report only uses validated cases',()=>{assert.deepEqual(suite.decode({schema:'hoi4-doctrine-suite-report-v1',cases:[sample()],results:[{bogus:true}]}),[suite.clean(sample())]);assert.throws(()=>suite.decode({schema:'hoi4-doctrine-suite-report-v1',cases:[null]}));});
+test('quota and unavailable storage',()=>{let d=memory(),a=referenceStore(suite,d);a.write([sample()]);let old=d.getItem(key);let b=referenceStore(suite,{...d,setItem(){throw Error('quota')}});assert.throws(()=>b.write([sample(1)]));assert.equal(d.getItem(key),old);assert.equal(referenceStore(suite,{getItem(){throw Error('blocked')}}).write([sample()]).saved,false);});
+test('preserve damaged records until explicit removal',()=>{let d=memory();d.setItem(key,'broken');let a=referenceStore(suite,d);assert.equal(a.mode,'damaged');assert.throws(()=>a.write([]));assert.equal(a.raw,'broken');assert.deepEqual(a.discardDamaged(),[]);assert.equal(d.getItem(key),null);d.setItem(key,'bad');a.reload();d.setItem(key,'other');assert.throws(()=>a.discardDamaged());assert.equal(d.getItem(key),'other');});
+test('readback failure and invalid envelope',()=>{let d=memory(),a=referenceStore(suite,{...d,setItem(k,v){d.setItem(k,v);d.removeItem(k)}});assert.throws(()=>a.write([sample()]));assert.equal(a.mode,'conflict');assert.throws(()=>a.decode(JSON.stringify(sample())));});
+test('500 fixture round trip',()=>{let a=referenceStore(suite,memory()),cases=Array.from({length:500},(_,i)=>sample(i));a.write(cases);assert.deepEqual(a.reload(),cases.map(suite.clean));assert.throws(()=>a.write([...cases,sample(501)]));});
+test('1000 deterministic updates and 1000 stale-writer rejections',()=>{let d=memory(),a=referenceStore(suite,d),seed=212;for(let i=0;i<1000;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let current=Array.from({length:1+seed%12},(_,j)=>sample(i*12+j));let stale=referenceStore(suite,d);a.write(current);assert.deepEqual(referenceStore(suite,d).initial,current.map(suite.clean));assert.throws(()=>stale.write([sample(-1)]));assert.equal(d.getItem(key),a.raw);}});
