@@ -29,3 +29,14 @@ class HtmlCheckTests(unittest.TestCase):
 
     def test_external_script(self):
         self.assertTrue(self.validate('<script src="remote.js"></script>')["errors"])
+
+    def test_nonstandard_json_constants(self):
+        for value in ('NaN', 'Infinity', '-Infinity'):
+            with self.subTest(value=value):
+                self.assertTrue(self.validate(f'<script type="application/json">{{"x":{value}}}</script>')["errors"])
+        self.assertFalse(self.validate('<script type="application/json">{"x":"NaN","y":null}</script>')["errors"])
+
+    def test_empty_external_script_attribute(self):
+        for attr in ('src', 'src=""', 'src=" "'):
+            with self.subTest(attr=attr):
+                self.assertTrue(self.validate(f'<script {attr}>const a = 1;</script>')["errors"])
