@@ -40,3 +40,11 @@ class HtmlCheckTests(unittest.TestCase):
         for attr in ('src', 'src=""', 'src=" "'):
             with self.subTest(attr=attr):
                 self.assertTrue(self.validate(f'<script {attr}>const a = 1;</script>')["errors"])
+
+    def test_browser_classic_script_grammar(self):
+        for source in ('return 1;', 'const awaitValue = await Promise.resolve(1);', 'import x from "./x.js";'):
+            with self.subTest(source=source):
+                self.assertTrue(self.validate(f'<script>{source}</script>')["errors"])
+        self.assertFalse(self.validate('<script>var x=1; with ({x:2}) { x; }</script>')["errors"])
+        self.assertFalse(self.validate('<script type="module">await Promise.resolve(1);</script>')["errors"])
+        self.assertFalse(self.validate('<script>throw new Error("must not execute");</script>')["errors"])
