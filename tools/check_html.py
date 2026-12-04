@@ -67,7 +67,11 @@ def check(path):
                 file = Path(temp) / ('script.mjs' if kind == 'module' else 'script.js')
                 file.write_text(source, encoding='utf-8')
                 try:
-                    result = subprocess.run([node, '--check', str(file)], capture_output=True, text=True, timeout=30)
+                    # Node's default .js grammar permits CommonJS return and auto-detects modules.
+                    # Compile classic browser scripts without executing them.
+                    command = ([node, '--check', str(file)] if kind == 'module' else
+                               [node, '-e', "new (require('node:vm').Script)(require('node:fs').readFileSync(process.argv[1], 'utf8'))", str(file)])
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=30)
                     if result.returncode:
                         errors.append(f'{label}: {result.stderr[:1200]}')
                 except subprocess.TimeoutExpired:
