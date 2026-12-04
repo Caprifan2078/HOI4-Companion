@@ -30,6 +30,10 @@ class Scripts(HTMLParser):
             self.current = None
 
 
+def reject_json_constant(value):
+    raise ValueError(f'Invalid JSON constant: {value}')
+
+
 def check(path):
     raw = path.read_bytes()
     parser = Scripts()
@@ -49,13 +53,13 @@ def check(path):
             kind = (attrs.get('type') or '').strip().lower()
             label = f"script {number}, line {line}, id={attrs.get('id', '-')!r}"
             source = ''.join(parts)
-            if attrs.get('src'):
+            if 'src' in attrs:
                 counts['other'] += 1
                 errors.append(f'{label}: external script not checked in offline build')
             elif kind in ('application/json', 'application/ld+json', 'importmap', 'speculationrules'):
                 counts['json'] += 1
                 try:
-                    json.loads(source)
+                    json.loads(source, parse_constant=reject_json_constant)
                 except ValueError as exc:
                     errors.append(f'{label}: {exc}')
             elif kind in ('', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'):
@@ -63,7 +67,11 @@ def check(path):
                 file = Path(temp) / ('script.mjs' if kind == 'module' else 'script.js')
                 file.write_text(source, encoding='utf-8')
                 try:
-                    result = subprocess.run([node, '--check', str(file)], capture_output=True, text=True, timeout=30)
+                    # Node's default .js grammar permits CommonJS return and auto-detects modules.
+                    # Compile classic browser scripts without executing them.
+                    command = ([node, '--check', str(file)] if kind == 'module' else
+                               [node, '-e', "new (require('node:vm').Script)(require('node:fs').readFileSync(process.argv[1], 'utf8'))", str(file)])
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=30)
                     if result.returncode:
                         errors.append(f'{label}: {result.stderr[:1200]}')
                 except subprocess.TimeoutExpired:

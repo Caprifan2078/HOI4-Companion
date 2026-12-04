@@ -1,0 +1,12 @@
+/local/
+/private/
+/dist/
+/HOI4_UI*.html
+*.hoi4
+__pycache__/
+*.pyc
+.env
+.env.*
+
+/workspace/
+*.part
