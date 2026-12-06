@@ -23,9 +23,34 @@ function readProvinceBitmap(bytes, provinces){
   // Choose an actual pixel of each province nearest its raster centroid.
   for(let y=0;y<height;y++){let i=row(y);for(let x=0;x<width;x++,i+=3){const p=colors.get(keyAt(i));if(!p)continue;const d=(x-p.cx)**2+(y-p.cy)**2;if(d<p.best){p.best=d;p.x=x;p.y=y}}}
   const positions=new Map(),missing=[];for(const p of colors.values()){if(p.count)positions.set(p.id,{x:p.x,y:p.y,pixels:p.count});else missing.push(p.id)}
-  const factor=Math.min(1,1400/width,800/height),previewWidth=Math.max(1,Math.floor(width*factor)),previewHeight=Math.max(1,Math.floor(height*factor)),rgba=new Uint8ClampedArray(previewWidth*previewHeight*4);
-  for(let y=0;y<previewHeight;y++){const r=row(Math.min(height-1,Math.floor((y+.5)*height/previewHeight)));for(let x=0;x<previewWidth;x++){const i=r+Math.min(width-1,Math.floor((x+.5)*width/previewWidth))*3,j=(y*previewWidth+x)*4;rgba[j]=bytes[i+2];rgba[j+1]=bytes[i+1];rgba[j+2]=bytes[i];rgba[j+3]=255;}}
-  return {width,height,positions,previewWidth,previewHeight,rgba,summary:{matched:positions.size,missing:missing.length,missingSample:missing.slice(0,20),unknownPixels,reservedPixels,unknownColorSample:[...unknownColors].map(k=>k.toString(16).padStart(6,'0'))}};
+  const factor=Math.min(1,1400/width,800/height),previewWidth=Math.max(1,Math.floor(width*factor)),previewHeight=Math.max(1,Math.floor(height*factor));
+  function viewport(zoom=1,cx=width/2,cy=height/2){
+    if(!Number.isFinite(zoom)||zoom<1||zoom>16||!Number.isFinite(cx)||!Number.isFinite(cy))throw new RangeError('Invalid viewport');
+    const w=width/zoom,h=height/zoom;
+    return {zoom,x:Math.max(0,Math.min(width-w,cx-w/2)),y:Math.max(0,Math.min(height-h,cy-h/2)),w,h};
+  }
+  function validateView(v){
+    if(!v||!Number.isFinite(v.zoom)||v.zoom<1||v.zoom>16||!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.x<0||v.y<0||v.w!==width/v.zoom||v.h!==height/v.zoom||v.x>width-v.w||v.y>height-v.h)throw new RangeError('Invalid viewport bounds');
+  }
+  function sourcePixel(v,x,y){return [Math.min(width-1,Math.floor(v.x+(x+.5)*v.w/previewWidth)),Math.min(height-1,Math.floor(v.y+(y+.5)*v.h/previewHeight))];}
+  function pick(v,x,y){
+    validateView(v);
+    if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=previewWidth||y>=previewHeight)return null;
+    const [sx,sy]=sourcePixel(v,x,y),key=keyAt(row(sy)+sx*3),p=colors.get(key);
+    return {id:p?.id??null,x:sx,y:sy,kind:p?'province':key===0?'reserved':'unknown'};
+  }
+  function renderViewport(v){
+    validateView(v);const rgba=new Uint8ClampedArray(previewWidth*previewHeight*4);
+    for(let y=0;y<previewHeight;y++){const r=row(Math.min(height-1,Math.floor(v.y+(y+.5)*v.h/previewHeight)));for(let x=0;x<previewWidth;x++){const i=r+Math.min(width-1,Math.floor(v.x+(x+.5)*v.w/previewWidth))*3,j=(y*previewWidth+x)*4;rgba[j]=bytes[i+2];rgba[j+1]=bytes[i+1];rgba[j+2]=bytes[i];rgba[j+3]=255;}}
+    return rgba;
+  }
+  function pan(v,dx,dy){validateView(v);return viewport(v.zoom,v.x+v.w/2+dx,v.y+v.h/2+dy);}
+  function zoomAt(v,zoom,fx=.5,fy=.5){
+    validateView(v);if(!Number.isFinite(fx)||!Number.isFinite(fy)||fx<0||fx>1||fy<0||fy>1)throw new RangeError('Invalid zoom anchor');
+    const w=width/zoom,h=height/zoom;return viewport(zoom,v.x+fx*v.w+(.5-fx)*w,v.y+fy*v.h+(.5-fy)*h);
+  }
+  const rgba=renderViewport(viewport());
+  return {width,height,positions,previewWidth,previewHeight,rgba,viewport,pick,renderViewport,pan,zoomAt,summary:{matched:positions.size,missing:missing.length,missingSample:missing.slice(0,20),unknownPixels,reservedPixels,unknownColorSample:[...unknownColors].map(k=>k.toString(16).padStart(6,'0'))}};
 }
 function projectRailPath(bitmap,path){
   if(!Array.isArray(path)||path.length>100000)throw new Error('Invalid route path');
