@@ -1,0 +1,10 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const {TERRAINS,capacity,uniform,mixed}=require('../src/frontage.cjs');
+test('terrain and directions',()=>{assert.equal(capacity(...TERRAINS.forest,3),120);assert.equal(capacity(...TERRAINS.mountain,2),75);assert.equal(capacity(...TERRAINS.plains,1),70)});
+test('21 width on 70 frontage',()=>{assert.deepEqual(uniform(70,21,24),{active:3,reserve:21,used:63,unused:7,fill:0.9,nextExcess:14})});
+test('available limits, no next division',()=>{assert.equal(uniform(70,20,2).nextExcess,null);assert.equal(uniform(70,20,0).active,0)});
+test('fractional widths exact',()=>{assert.equal(uniform(50,12.5,8).unused,0);assert.equal(uniform(0.3,0.1,3).active,3);assert.equal(capacity(50.01,25.02,3),100.05)});
+test('mixed fit and tie rule',()=>{assert.deepEqual(mixed(70,20,10,30,10),{a:2,b:1,reserveA:8,reserveB:9,used:70,unused:0,fill:1});assert.equal(mixed(60,15,20,30,20).b,2);assert.equal(mixed(60,30,20,30,20).a,2)});
+test('invalid inputs',()=>{for(const bad of [NaN,Infinity,-1,0,0.001,'20',null])assert.throws(()=>uniform(70,bad,5));for(const bad of [-1,1.5,10001,Infinity])assert.throws(()=>mixed(70,20,bad,30,3));assert.throws(()=>capacity(70,35,0));assert.throws(()=>capacity(1000,1000,2));});
+test('5000 seeded comparisons against exhaustive oracle',()=>{let seed=92841;const r=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};for(let k=0;k<5000;k++){const f=1+r(1500),a=1+r(500),b=1+r(500),na=r(12),nb=r(12);let best=[0,0,0];for(let i=0;i<=na;i++)for(let j=0;j<=nb;j++){let u=i*a+j*b;if(u<=f&&(u>best[2]||(u===best[2]&&(i+j<best[0]+best[1]||(i+j===best[0]+best[1]&&i>best[0])))))best=[i,j,u]}let got=mixed(f/10,a/10,na,b/10,nb);assert.deepEqual([got.a,got.b,Math.round(got.used*10)],best);assert.equal(Math.round((got.used+got.unused)*10),f)}});
+test('10000 candidate iterations and zero capacity use',()=>{assert.equal(mixed(1000,0.01,10000,0.01,10000).used,200);assert.equal(mixed(1,2,10000,3,10000).unused,1)});
