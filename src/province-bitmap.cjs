@@ -33,8 +33,7 @@ function projectRailPath(bitmap,path){
   const segments=[];for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(!a||!b)continue; // do not bridge missing provinces
     if(Math.abs(b.x-a.x)>bitmap.previewWidth/2){ // avoid across-world straight lines; seam path is uncertain
       continue;
-    }
-    segments.push([a,b]);}
+    }segments.push([a,b]);}
   return {points,segments,missing:points.filter(p=>!p).length,omitted:Math.max(0,points.length-1)-segments.length};
 }
 module.exports={readProvinceBitmap,projectRailPath};
