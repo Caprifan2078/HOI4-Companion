@@ -10,15 +10,39 @@ import subprocess
 import tempfile
 
 
+# WHATWG JavaScript MIME type essence list (legacy types still execute).
+# https://mimesniff.spec.whatwg.org/#javascript-mime-type
+JS_TYPES = frozenset((
+    '', 'module', 'application/ecmascript', 'application/javascript',
+    'application/x-ecmascript', 'application/x-javascript',
+    'text/ecmascript', 'text/javascript', 'text/javascript1.0',
+    'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3',
+    'text/javascript1.4', 'text/javascript1.5', 'text/jscript',
+    'text/livescript', 'text/x-ecmascript', 'text/x-javascript',
+))
+
+
 class Scripts(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
         self.current = None
         self.scripts = []
+        self.errors = []
 
     def handle_starttag(self, tag, attrs):
         if tag == 'script':
-            self.current = (dict(attrs), self.getpos()[0], [])
+            line = self.getpos()[0]
+            first = {}
+            for name, value in attrs:
+                if name in first:
+                    self.errors.append(f'line {line}: duplicate script attribute {name!r}')
+                else:
+                    first[name] = value
+            self.current = (first, line, [])
+
+    def handle_startendtag(self, tag, attrs):
+        if tag == 'script':
+            self.errors.append(f'line {self.getpos()[0]}: self-closing script unsupported')
 
     def handle_data(self, data):
         if self.current is not None:
@@ -39,7 +63,7 @@ def check(path):
     parser = Scripts()
     parser.feed(raw.decode('utf-8-sig'))
     parser.close()
-    errors = []
+    errors = list(parser.errors)
     counts = {'javascript': 0, 'json': 0, 'other': 0}
     if parser.current is not None:
         errors.append('Unclosed script element')
@@ -53,7 +77,7 @@ def check(path):
             kind = (attrs.get('type') or '').strip().lower()
             label = f"script {number}, line {line}, id={attrs.get('id', '-')!r}"
             source = ''.join(parts)
-            if 'src' in attrs:
+            if any(name in attrs for name in ('src', 'href', 'xlink:href')):
                 counts['other'] += 1
                 errors.append(f'{label}: external script not checked in offline build')
             elif kind in ('application/json', 'application/ld+json', 'importmap', 'speculationrules'):
@@ -62,7 +86,7 @@ def check(path):
                     json.loads(source, parse_constant=reject_json_constant)
                 except ValueError as exc:
                     errors.append(f'{label}: {exc}')
-            elif kind in ('', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'):
+            elif kind in JS_TYPES:
                 counts['javascript'] += 1
                 file = Path(temp) / ('script.mjs' if kind == 'module' else 'script.js')
                 file.write_text(source, encoding='utf-8')
