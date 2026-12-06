@@ -48,3 +48,33 @@ class HtmlCheckTests(unittest.TestCase):
         self.assertFalse(self.validate('<script>var x=1; with ({x:2}) { x; }</script>')["errors"])
         self.assertFalse(self.validate('<script type="module">await Promise.resolve(1);</script>')["errors"])
         self.assertFalse(self.validate('<script>throw new Error("must not execute");</script>')["errors"])
+
+    def test_legacy_javascript_types(self):
+        for kind in ('application/x-ecmascript', 'application/x-javascript',
+                     'text/javascript1.0', 'text/javascript1.1', 'text/javascript1.2',
+                     'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5',
+                     'text/jscript', 'text/livescript', 'text/x-ecmascript', 'TEXT/X-JAVASCRIPT'):
+            with self.subTest(kind=kind):
+                self.assertTrue(self.validate(f'<script type="{kind}">const = ;</script>')["errors"])
+                report = self.validate(f'<script type="{kind}">let x=1;</script>')
+                self.assertEqual(report['counts']['javascript'], 1)
+                self.assertFalse(report['errors'])
+
+    def test_duplicate_attributes_cannot_hide_active_script(self):
+        report = self.validate('<script type="text/javascript" type="text/plain">const = ;</script>')
+        self.assertTrue(report['errors'])
+        self.assertEqual(report['counts']['javascript'], 1)
+
+    def test_self_closing_script_rejected(self):
+        report = self.validate('<script>let x=1;</script><script type="text/plain" />')
+        self.assertTrue(report['errors'])
+
+    def test_external_svg_script(self):
+        for attr in ('href', 'xlink:href'):
+            with self.subTest(attr=attr):
+                self.assertTrue(self.validate(f'<svg><script {attr}="remote.js"></script></svg>')['errors'])
+
+    def test_custom_data_type_and_empty_type(self):
+        report = self.validate('<script type="text/plain">not JS</script><script type="">let a=1;</script>')
+        self.assertFalse(report['errors'])
+        self.assertEqual(report['counts'], {'javascript': 1, 'json': 0, 'other': 1})
