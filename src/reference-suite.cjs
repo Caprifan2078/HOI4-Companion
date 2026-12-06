@@ -15,7 +15,44 @@ function referenceSuite(){
  }
  function merge(old, incoming){if(!Array.isArray(old)||!Array.isArray(incoming)||old.length+incoming.length>1000)fail('Лимит импорта: 1000 примеров');const result=[],seen=new Set();for(const x of [...old,...incoming]){const v=clean(x),key=JSON.stringify(v);if(seen.has(key))continue;seen.add(key);result.push(v);if(result.length>500)fail('Лимит набора: 500 примеров')}return result;}
  function decode(x){if(plain(x)&&['hoi4-doctrine-suite-v1','hoi4-doctrine-suite-report-v1'].includes(x.schema)&&Array.isArray(x.cases))return merge([],x.cases);return [clean(x)];}
- function run(cases,calculate,tolerance={absolute:0.01,relative:0}){if(!plain(tolerance)||!num(tolerance.absolute)||!num(tolerance.relative)||tolerance.relative>100)fail('Неверный допуск');if(typeof calculate!=='function')fail('Нет расчётного ядра');const totals={pass:0,fail:0,unavailable:0,changed:0,unknownConditions:0};const metrics=Object.fromEntries(fields.map(k=>[k,{pass:0,fail:0,unavailable:0,maxAbs:null}]));const results=merge([],cases).map((c,index)=>{let actual,error='';try{actual=calculate(c.composition,c.path,c.grand,c.lar);if(!plain(actual))fail('Нет результата')}catch(e){actual=null;error=String(e?.message||e).slice(0,300)}if(!c.gameConditions)totals.unknownConditions++;const rows=c.rows.map(r=>{const current=actual&&Object.hasOwn(actual,r.key)?actual[r.key]:null;let status='unavailable',delta=null,drift=null,limit=Math.max(tolerance.absolute,Math.abs(r.observed)*tolerance.relative/100);if(num(current)){delta=current-r.observed;drift=current-r.model;const epsilon=Number.EPSILON*8*Math.max(1,current,r.observed);status=Math.abs(delta)<=limit+epsilon?'pass':'fail';if(Math.abs(drift)>epsilon)totals.changed++;metrics[r.key].maxAbs=Math.max(metrics[r.key].maxAbs??0,Math.abs(delta))}totals[status]++;metrics[r.key][status]++;return {...r,current:num(current)?current:null,delta,drift,limit,status}});return {index,gameConditions:c.gameConditions,grand:c.grand,error,rows}});return {totals,metrics,results,tolerance:{...tolerance}};}
+ // Calculator output is a data record, not executable accessors. Errors affect
+ // only the relevant case/metric; all other evidence remains available.
+ function describeError(e){try{return String(e?.message||e).slice(0,300)||'Ошибка расчёта'}catch{return 'Ошибка расчёта'}}
+ function run(cases,calculate,tolerance={absolute:0.01,relative:0}){
+  if(!plain(tolerance)||!num(tolerance.absolute)||!num(tolerance.relative)||tolerance.relative>100)fail('Неверный допуск');
+  if(typeof calculate!=='function')fail('Нет расчётного ядра');
+  const fixedTolerance={absolute:tolerance.absolute,relative:tolerance.relative};
+  const totals={pass:0,fail:0,unavailable:0,changed:0,unknownConditions:0};
+  const metrics=Object.fromEntries(fields.map(k=>[k,{pass:0,fail:0,unavailable:0,maxAbs:null}]));
+  const results=merge([],cases).map((c,index)=>{
+   let actual,error='';
+   const note=message=>{error=[error,message].filter(Boolean).join('; ').slice(0,300)};
+   try{actual=calculate(c.composition,c.path,c.grand,c.lar);if(!plain(actual))fail('Нет результата')}catch(e){actual=null;note(describeError(e))}
+   if(!c.gameConditions)totals.unknownConditions++;
+   const rows=c.rows.map(r=>{
+    let current=null;
+    if(actual){try{
+     const descriptor=Object.getOwnPropertyDescriptor(actual,r.key);
+     if(descriptor){if(Object.hasOwn(descriptor,'value'))current=descriptor.value;else note(r.key+': недопустимый accessor')}
+    }catch(e){note(r.key+': '+describeError(e))}}
+    let status='unavailable',delta=null,drift=null;
+    const limit=Math.max(fixedTolerance.absolute,Math.abs(r.observed)*fixedTolerance.relative/100);
+    if(num(current)){
+     delta=current-r.observed;drift=current-r.model;
+     // Exact comparison at zero tolerance. For a positive tolerance, allow
+     // bounded rounding noise, never an allowance larger than 1e-9 of it.
+     const epsilon=limit===0?0:Math.min(Number.EPSILON*8*Math.max(1,current,r.observed),limit*1e-9);
+     status=Math.abs(delta)<=limit+epsilon?'pass':'fail';
+     if(current!==r.model)totals.changed++;
+     metrics[r.key].maxAbs=Math.max(metrics[r.key].maxAbs??0,Math.abs(delta));
+    }
+    totals[status]++;metrics[r.key][status]++;
+    return {...r,current:num(current)?current:null,delta,drift,limit,status};
+   });
+   return {index,gameConditions:c.gameConditions,grand:c.grand,error,rows};
+  });
+  return {totals,metrics,results,tolerance:fixedTolerance};
+ }
  return {clean,merge,decode,run};
 }
 
