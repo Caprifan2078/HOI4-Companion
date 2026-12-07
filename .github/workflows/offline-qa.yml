@@ -27,3 +27,13 @@ jobs:
       - run: |
           echo '7064ba3c06d451223cbaed2891f2faa37dfb2157f04a24d93c4309e5282bdcab  planner-ui/HOI4_Frontage_Planner.html' | sha256sum -c -
           echo 'ffb11450172f5b1512a606dc40c601393dda35e220ccecd1714ad2fe46f70aa6  integrator/HOI4_Integration_Tool.html' | sha256sum -c -
+      - name: Retain verified standalone HTML builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-integrator-${{ github.sha }}
+          path: |
+            planner-ui/HOI4_Frontage_Planner.html
+            integrator/HOI4_Integration_Tool.html
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
