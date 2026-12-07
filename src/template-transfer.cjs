@@ -12,4 +12,15 @@ function decodeDivisionTransfer(text){
   if(typeof text!=='string'||text.length>transferMaxBytes||new TextEncoder().encode(text).length>transferMaxBytes)throw Error('Template exceeds 16 KiB');
   return validateDivisionTransfer(JSON.parse(text.replace(/^\uFEFF/,'')));
 }
-module.exports={transferSchema,transferMaxBytes,validateDivisionTransfer,decodeDivisionTransfer};
+// Producer and consumer share the same validation; unknown values are never coerced.
+function encodeDivisionTransfer(value){
+  const text=JSON.stringify(validateDivisionTransfer(value),null,2)+'\n';
+  if(new TextEncoder().encode(text).length>transferMaxBytes)throw Error('Template exceeds 16 KiB');
+  return text;
+}
+function encodePlannerGroup(origin,width,supply){
+  const t=validateDivisionTransfer(origin);
+  if(t.width!==width||t.supply!==supply)throw Error('Template origin no longer matches group');
+  return encodeDivisionTransfer(t);
+}
+module.exports={transferSchema,transferMaxBytes,validateDivisionTransfer,decodeDivisionTransfer,encodeDivisionTransfer,encodePlannerGroup};
