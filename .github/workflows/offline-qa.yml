@@ -26,8 +26,8 @@ jobs:
       - run: python qa/check_ids.py planner-ui/HOI4_Frontage_Planner.html integrator/HOI4_Integration_Tool.html
       - run: node --test integrator/smoke.test.cjs
       - run: |
-          echo '952808b3e1e59b306117415309603ebb30df67d711dbcf7bd9e813027cabc367  planner-ui/HOI4_Frontage_Planner.html' | sha256sum -c -
-          echo 'b5fd4261c8b90cef60b4978efefe6315091c472d09cbfce7498fd23e099dcf8f  integrator/HOI4_Integration_Tool.html' | sha256sum -c -
+          echo '1809d6e0c4aa05c874389f9a7726f40af6b41d5c6f6db6dabaa0fc5d3605b729  planner-ui/HOI4_Frontage_Planner.html' | sha256sum -c -
+          echo 'df8fc791573a2ccf0b8a0e3415f7d9c5821263b99fa809c0b8df614620359d93  integrator/HOI4_Integration_Tool.html' | sha256sum -c -
       - name: Retain verified standalone HTML builds
         uses: actions/upload-artifact@v4
         with:
