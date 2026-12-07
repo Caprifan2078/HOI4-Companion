@@ -1,0 +1,8 @@
+# Planner 0.22 / integrator 1.0
+PR26 push and PR CI passed. This branch contains the source needed to rebuild both standalone HTML files, not just the core. Local repo-layout build reproduced both byte-for-byte. Core + legacy helper checks: 162 Node, 28 Python, 1 integrator smoke in that layout. CI pins the expected SHA-256. Full local archive contains the exact legacy suffix fixtures and additional tests.
+- Planner HTML SHA256 7064ba3c06d451223cbaed2891f2faa37dfb2157f04a24d93c4309e5282bdcab
+- Integrator HTML SHA256 ffb11450172f5b1512a606dc40c601393dda35e220ccecd1714ad2fe46f70aa6
+
+Changes: cancellable single snapshot and map fingerprint Worker, per-map-epoch identity cache, one viewport raster cache, offscreen culling, cancellable integration Worker holding selected source, exact recognition of 0.21 suffix. No game data changes.
+Local QA: 159 Node + 28 Python planner; 52 Chromium scenarios (one transport timeout on large upload, isolated retry succeeded); integrator 23 custom suites (including conditional recovered UI270 text copy) + 30 Node, 9 Chromium scenarios including 24 old-bundle upgrades across 3 widths and 29.9 MB synthetic source. Synthetic benchmark 3 runs/version: 20 overlay toggles 192.6 -> 6.6ms, raster computations 20 -> 0; snapshot 100k rows 216.4 -> 241.5ms, max frame gap unchanged 16.7ms. No physical-device FPS claim.
+Real latest encyclopedia, real game files, binary saves, physical devices, Windows/Android packaging untested. File origin blocked by administrator, Chromium tests use set_content. Main untouched. UI source is now versioned; legacy fixtures and full integrator QA remain in the local archive.
