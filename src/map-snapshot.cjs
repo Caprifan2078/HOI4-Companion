@@ -24,12 +24,13 @@ function snapshotProjection(map,identity,snapshot){
   const str=x=>typeof x==='string'&&x.trim().length>0&&x.length<=256;
   for(const k of ['campaign','version','checksum','modFingerprint','mapFingerprint','scope'])if(!str(m[k]))throw Error('Missing metadata: '+k);
   if(typeof m.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||!Number.isFinite(Date.parse(m.date+'T00:00:00Z'))||new Date(m.date+'T00:00:00Z').toISOString().slice(0,10)!==m.date)throw Error('Invalid snapshot date');
+  if(m.gameHour!=null&&(!Number.isInteger(m.gameHour)||m.gameHour<1||m.gameHour>24))throw Error('Invalid game hour (1–24)');
   const mismatch=[['mapFingerprint','fingerprint'],['version','version'],['modFingerprint','modFingerprint']].filter(([a,b])=>m[a]!==identity[b]).map(([a])=>a);
   if(mismatch.length)return {status:'blocked',mismatch};
   const unique=new Map(),duplicates=new Set();let invalid=0;
   for(const r of rows){if(!r||!str(r.id)){invalid++;continue;}if(unique.has(r.id)||duplicates.has(r.id)){unique.delete(r.id);duplicates.add(r.id);continue;}unique.set(r.id,r.province);}
   const groups=new Map(),counts={total:rows.length,invalid,duplicateRows:rows.length-invalid-unique.size,mapped:0,unknown:0,nonLand:0};
   for(const id of unique.values()){const p=map.provinces.get(id);if(!p){counts.unknown++;continue;}if(p.type!=='land'){counts.nonLand++;continue;}counts.mapped++;groups.set(id,(groups.get(id)||0)+1);}
-  return {status:'ok',provenance:'declared-match-not-authenticated',date:m.date,scope:m.scope,counts,duplicateIds:duplicates.size,provinces:[...groups].sort((a,b)=>a[0]-b[0]).map(([id,count])=>({id,count}))};
+  return {status:'ok',provenance:'declared-match-not-authenticated',date:m.date,gameHour:m.gameHour??null,scope:m.scope,counts,duplicateIds:duplicates.size,provinces:[...groups].sort((a,b)=>a[0]-b[0]).map(([id,count])=>({id,count}))};
 }
 module.exports={canonicalProvinceMap,provinceFingerprint,snapshotProjection,mapSha256};

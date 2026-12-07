@@ -5,7 +5,7 @@ function compareSnapshots(map,identity,before,after){
   const a=snapshotProjection(map,identity,before),b=snapshotProjection(map,identity,after);
   if(a.status!=='ok'||b.status!=='ok')return {status:'blocked',mismatch:[...(a.mismatch||[]).map(k=>'before.'+k),...(b.mismatch||[]).map(k=>'after.'+k)]};
   const mismatch=['campaign','checksum','scope'].filter(k=>before.meta[k]!==after.meta[k]);
-  if(before.meta.date>=after.meta.date)mismatch.push('dateOrder');
+  if(a.date>b.date||(a.date===b.date&&(a.gameHour===null||b.gameHour===null||a.gameHour>=b.gameHour)))mismatch.push('dateOrder');
   if(mismatch.length)return {status:'blocked',mismatch};
   function index(s){const rows=new Map(),duplicates=new Set();for(const r of s.divisions){if(!r||typeof r.id!=='string'||!r.id.trim()||r.id.length>256)continue;if(rows.has(r.id)||duplicates.has(r.id)){rows.delete(r.id);duplicates.add(r.id);}else rows.set(r.id,r.province);}return {rows,duplicates};}
   const x=index(before),y=index(after),ids=new Set([...x.rows.keys(),...y.rows.keys(),...x.duplicates,...y.duplicates]);
@@ -23,6 +23,6 @@ function compareSnapshots(map,identity,before,after){
     counts.moved++;at(from).outgoing++;at(to).incoming++;
     const key=from+':'+to;if(!moves.has(key))moves.set(key,{from,to,count:0});moves.get(key).count++;
   }
-  return {status:'ok',provenance:'declared-match-not-authenticated',beforeDate:a.date,afterDate:b.date,scope:a.scope,counts,coverage:{before:a.counts,after:b.counts,distinctValidIds:ids.size},provinces:[...byProvince.values()].sort((a,b)=>a.id-b.id),moves:[...moves.values()].sort((a,b)=>b.count-a.count||a.from-b.from||a.to-b.to)};
+  return {status:'ok',provenance:'declared-match-not-authenticated',beforeDate:a.date,afterDate:b.date,beforeGameHour:a.gameHour,afterGameHour:b.gameHour,scope:a.scope,counts,coverage:{before:a.counts,after:b.counts,distinctValidIds:ids.size},provinces:[...byProvince.values()].sort((a,b)=>a.id-b.id),moves:[...moves.values()].sort((a,b)=>b.count-a.count||a.from-b.from||a.to-b.to)};
 }
 module.exports={compareSnapshots};
