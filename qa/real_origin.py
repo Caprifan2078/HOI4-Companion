@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as temp:
                     url=(d/filename).as_uri() if scheme=='file' else http+filename
                     page.goto(url,wait_until='domcontentloaded')
                     if filename=='combined.html':
-                        page.locator('#hoi4-companion-planner-023 button.launch').click();view=page.frame_locator('#hoi4-companion-planner-023 iframe')
+                        page.locator('#hoi4-companion-planner-024 button.launch').click();view=page.frame_locator('#hoi4-companion-planner-024 iframe')
                     else:view=page
                     assert view.locator('#front').inner_text()=='70'
                     view.locator('#terrainImport summary').click();view.locator('#terrainFile').set_input_files({'name':'00_terrain.txt','mimeType':'text/plain','buffer':b'categories={forest={combat_width=72.5 combat_support_width=36.25}}'});view.locator('#terrainPreview').wait_for(state='visible');view.locator('#terrainApply').click();assert view.locator('#base').input_value()=='72.5'

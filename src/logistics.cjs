@@ -5,9 +5,9 @@ function units(value,scale,max,label,positive=false){
   return Math.round(value*scale);
 }
 function divisionCount(n){if(!Number.isSafeInteger(n)||n<0||n>10000)throw new RangeError('division count invalid');return n;}
-function fitSupply(front,widthA,countA,widthB,countB,budget,supplyA,supplyB){
+function supplyFit(front,widthA,countA,widthB,countB,budget,supplyA,supplyB,unlimited=false){
   const f=units(front,100,1000,'front',true),a=units(widthA,100,1000,'width A',true),b=units(widthB,100,1000,'width B',true);
-  const na=divisionCount(countA),nb=divisionCount(countB),cap=units(budget,1000,10000,'budget'),sa=units(supplyA,1000,1000,'supply A'),sb=units(supplyB,1000,1000,'supply B');
+  const na=divisionCount(countA),nb=divisionCount(countB),sa=units(supplyA,1000,1000,'supply A'),sb=units(supplyB,1000,1000,'supply B'),cap=unlimited?na*sa+nb*sb:units(budget,1000,10000,'budget');
   let best={a:0,b:0,width:0,supply:0};
   const limit=Math.min(na,Math.floor(f/a),sa===0?na:Math.floor(cap/sa));
   for(let i=0;i<=limit;i++){
@@ -18,4 +18,11 @@ function fitSupply(front,widthA,countA,widthB,countB,budget,supplyA,supplyB){
   const all=na*sa+nb*sb;
   return {a:best.a,b:best.b,reserveA:na-best.a,reserveB:nb-best.b,used:best.width/100,unused:(f-best.width)/100,fill:best.width/f,supply:best.supply/1000,remainingSupply:(cap-best.supply)/1000,totalDemand:all/1000,totalShortfall:Math.max(0,all-cap)/1000};
 }
-module.exports={fitSupply};
+function fitSupply(front,widthA,countA,widthB,countB,budget,supplyA,supplyB){
+  return supplyFit(front,widthA,countA,widthB,countB,budget,supplyA,supplyB);
+}
+function minimumSupplyForWidth(front,widthA,countA,widthB,countB,supplyA,supplyB){
+  const {a,b,used,supply}=supplyFit(front,widthA,countA,widthB,countB,0,supplyA,supplyB,true);
+  return {a,b,used,supply};
+}
+module.exports={fitSupply,minimumSupplyForWidth};

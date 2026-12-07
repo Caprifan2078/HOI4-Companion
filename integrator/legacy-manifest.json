@@ -52,5 +52,11 @@
     "size": 274981,
     "sha256": "c36876b73e239fcb5e578c0a66ac49b4fab78b29f74ce6614928b7f822d9ded8",
     "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.22:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.23",
+    "size": 287217,
+    "sha256": "88500d6a66282f216082a6746bae039655c34353a40bb3c2ebdb3b2192ded7a1",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.23:BEGIN -->\n"
   }
 ]

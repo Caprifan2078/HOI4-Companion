@@ -5,11 +5,11 @@ function restoreTerrainSource(source){plannerTerrainSource=source||null;const el
   const status=text=>$('terrainStatus').textContent=text;
   function preview(){const row=pending?.rows[Number($('terrainChoice').value)];$('terrainValues').textContent=row?`Базовая: ${fmt(row.base)} · за направление: ${fmt(row.extra)}`:'';}
   $('terrainFile').addEventListener('change',async()=>{
-    const token=++revision,file=$('terrainFile').files[0];pending=null;$('terrainPreview').hidden=true;
+    const token=++revision,file=$('terrainFile').files[0];pending=null;setScenarioTerrainCatalog(null);$('terrainPreview').hidden=true;
     if(!file){status('Файл не выбран.');return;}
     try{if(!file.size||file.size>terrainFileLimit)throw Error('Лимит 1 МиБ');status('Проверка…');const bytes=new Uint8Array(await file.arrayBuffer());if(token!==revision)return;
       const parsed=terrainWidths(new TextDecoder('utf-8',{fatal:true}).decode(bytes));const sha256='sha256:'+mapSha256(bytes);
-      if(token!==revision)return;pending={...parsed,file:file.name,sha256};const options=parsed.rows.map((row,i)=>{const o=document.createElement('option');o.value=i;o.textContent=row.id;return o});$('terrainChoice').replaceChildren(...options);$('terrainPreview').hidden=false;preview();status(`Категорий: ${parsed.rows.length} · пропущено (вода / нет ширины): ${parsed.skipped.length}. Выберите и примените.`);
+      if(token!==revision)return;pending={...parsed,file:file.name,sha256};setScenarioTerrainCatalog(pending);const options=parsed.rows.map((row,i)=>{const o=document.createElement('option');o.value=i;o.textContent=row.id;return o});$('terrainChoice').replaceChildren(...options);$('terrainPreview').hidden=false;preview();status(`Категорий: ${parsed.rows.length} · пропущено (вода / нет ширины): ${parsed.skipped.length}. Выберите и примените.`);
     }catch(e){if(token===revision)status('Файл отклонён: '+String(e.message).slice(0,180));}
   });
   $('terrainChoice').addEventListener('change',preview);

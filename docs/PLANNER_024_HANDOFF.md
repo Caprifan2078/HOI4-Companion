@@ -1,0 +1,7 @@
+# Planner 0.24 / integrator 1.2 Preview
+Baseline PR29: core and browser CI passed. 332 original manifest entries verified.
+Adds explicit comparison of directions 1–12, presets and all selected-file terrain categories, minimum supply for best attainable occupied width, budget-limited fit and incremental budget. Integer arithmetic, no new game-data assumptions or combat prediction. Catalog session-only; applied category provenance persists. Mobile layout avoids horizontal scrolling. Fixed duplicate ID found by browser test; added static check.
+Local tests: 173 Node + 28 Python planner; 34 Node + 23 custom integrator suites (one conditional recovered UI270 text copy); 58 planner and 9 integrator Chromium scenarios, including 30 exact old insertion upgrades; 2000 exhaustive-oracle cases; 256 scenarios with 20k available troops. One Playwright upload timeout on 360px in parallel, isolated rerun passed. No actual local file-origin test (administrator block). Main unchanged. Real game files/current encyclopedia, binary saves, physical devices and APK/EXE unverified.
+SHA256 planner 952808b3e1e59b306117415309603ebb30df67d711dbcf7bd9e813027cabc367
+SHA256 integrator b5fd4261c8b90cef60b4978efefe6315091c472d09cbfce7498fd23e099dcf8f
+CI includes ID checks, pinned HTML hashes, verified output artifact retention (seven days, reused mechanism from PR28), and prior browser QA. Remote result must be checked independently.
