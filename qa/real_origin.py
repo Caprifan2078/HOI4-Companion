@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as temp:
                     url=(d/filename).as_uri() if scheme=='file' else http+filename
                     page.goto(url,wait_until='domcontentloaded')
                     if filename=='combined.html':
-                        page.locator('#hoi4-companion-planner-025 button.launch').click();view=page.frame_locator('#hoi4-companion-planner-025 iframe')
+                        page.locator('#hoi4-companion-planner-026 button.launch').click();view=page.frame_locator('#hoi4-companion-planner-026 iframe')
                     else:view=page
                     assert view.locator('#front').inner_text()=='70'
                     view.locator('#terrainImport summary').click();view.locator('#terrainFile').set_input_files({'name':'00_terrain.txt','mimeType':'text/plain','buffer':b'categories={forest={combat_width=72.5 combat_support_width=36.25}}'});view.locator('#terrainPreview').wait_for(state='visible');view.locator('#terrainApply').click();assert view.locator('#base').input_value()=='72.5'
@@ -35,7 +35,8 @@ with tempfile.TemporaryDirectory() as temp:
                     view.locator('#terrainFile').set_input_files({'name':'catalog.txt','mimeType':'text/plain','buffer':catalog});view.locator('#terrainPreview').wait_for(state='visible')
                     view.locator('#frontScenarioCompare summary').click();view.locator('#frontScenarioMode').select_option('imported');view.locator('#frontScenarioRun').click();view.locator('#frontScenarioResults').wait_for(state='visible');assert view.locator('#frontScenarioRows tr').count()==24
                     view.locator('#frontScenarioNext').click();assert view.locator('#frontScenarioRows tr').count()==1;assert view.locator('#frontScenarioPage').inner_text()=='2 / 2'
+                    view.locator('[data-view="network"]').click();view.locator('#coveragePanel summary').click();view.locator('#coverageRun').click();view.locator('#coverageResult').wait_for(state='visible');assert view.locator('#coveragePercent').inner_text()=='66,66%';assert view.locator('#coverageRows tr').count()==2
                     view.locator('[data-view="map"]').click();view.locator('#mapDemo').click();view.locator('#snapshotIdentity').click();view.locator('#snapshotHash').filter(has_text='sha256:').wait_for(state='visible');view.locator('#snapshotDemo').click();view.locator('#snapshotResult').wait_for(state='visible')
-                    assert not errors,errors;assert not remote,remote;print(f'PASS {scheme} {filename}: terrain import, paginated scenario Worker and actual snapshot Worker execution',flush=True);page.close()
+                    assert not errors,errors;assert not remote,remote;print(f'PASS {scheme} {filename}: terrain import, paginated scenario Worker, coverage Worker and actual snapshot Worker execution',flush=True);page.close()
             browser.close()
     finally:server.shutdown();server.server_close()
