@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const parser=require('../src/text-save.cjs');
+const {inspectRawSave,prepareRawPair}=require('../src/raw-snapshot.cjs');
+const base='HOI4txt\ndate=1936.1.1.12\nversion=demo\nchecksum=abcd\narmy={division={id={type=51 id=1} logical_country=ENG location=1}}';
+const identity={version:'demo',modFingerprint:'none',fingerprint:'sha256:'+'a'.repeat(64)},declared={campaign:'test',checksum:'abcd',confirmed:true};
+test('comparison operators cannot masquerade as saved values',()=>{for(const [a,b] of [['date=','date>'],['version=','version<'],['location=','location>='],['type=','type<='],['logical_country=','logical_country>']])assert.throws(()=>parser.parse(base.replace(a,b)),/присваиван/);});
+test('unrelated script comparisons remain parseable',()=>{assert.equal(parser.parse(base+'\nscript={x>1 y<=2}').rows.length,1);});
+test('preflight reveals declared metadata and coverage, not private records',()=>{const r=inspectRawSave(Buffer.from(base),'utf-8');assert.equal(r.date,'1936-01-01');assert.equal(r.gameHour,12);assert.equal(r.embeddedVersion,'demo');assert.equal(r.embeddedChecksum,'abcd');assert.equal(r.candidates,1);assert.equal(r.unknownLocation,0);assert.equal(r.accepted,1);assert.equal(JSON.stringify(r).includes('51:1'),false);assert.equal(Object.hasOwn(r,'rows'),false);});
+test('preflight surfaces incomplete candidates while comparison still blocks',()=>{const b=Buffer.from(base+'\narmy={division={location=1}}');assert.equal(inspectRawSave(b).rejected,1);assert.throws(()=>prepareRawPair(b,Buffer.from(base),identity,declared),/неполные/);});
+test('missing dates are visible and never synthesized',()=>{assert.equal(inspectRawSave(Buffer.from(base.replace('date=1936.1.1.12',''))).date,null);assert.throws(()=>prepareRawPair(Buffer.from(base.replace('date=1936.1.1.12','')),Buffer.from(base),identity,declared));});
+test('deep path diagnostics stay bounded',()=>{let key='a'.repeat(100000);let p=parser.parse('HOI4txt\ndate=1936.1.1\n'+(key+'={').repeat(8)+'division={id={type=51 id=1} logical_country=ENG location=1}'+'}'.repeat(8));assert.equal(p.rows.length,1);assert.ok(p.notes.paths[0].path.length<=512);});
+test('CR-only comments do not swallow the rest of the save',()=>{const text='HOI4txt\r# comment\r'+base.split('\n').slice(1).join('\r');assert.equal(parser.parse(text).rows.length,1);});
+test('root metadata used in preview is bounded',()=>{assert.throws(()=>parser.parse(base.replace('version=demo','version='+ 'x'.repeat(257))),/метаданных/);});
