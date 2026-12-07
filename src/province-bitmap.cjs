@@ -2,7 +2,7 @@
 // HOI4 province raster: uncompressed 24-bit BMP, top-left pixel coordinates.
 // Local input only; positions are representative pixels, not in-game unit positions.
 const bitmapMaxPixels=32*1024*1024, bitmapMaxBytes=100*1024*1024;
-function readProvinceBitmap(bytes, provinces){
+function scanProvinceBitmap(bytes, provinces){
   if(!(bytes instanceof Uint8Array)||bytes.byteLength<54||bytes.byteLength>bitmapMaxBytes)throw new Error('Invalid BMP size');
   if(!(provinces instanceof Map)||!provinces.size||provinces.size>100000)throw new Error('Invalid province definitions');
   const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -24,6 +24,14 @@ function readProvinceBitmap(bytes, provinces){
   for(let y=0;y<height;y++){let i=row(y);for(let x=0;x<width;x++,i+=3){const p=colors.get(keyAt(i));if(!p)continue;const d=(x-p.cx)**2+(y-p.cy)**2;if(d<p.best){p.best=d;p.x=x;p.y=y}}}
   const positions=new Map(),missing=[];for(const p of colors.values()){if(p.count)positions.set(p.id,{x:p.x,y:p.y,pixels:p.count});else missing.push(p.id)}
   const factor=Math.min(1,1400/width,800/height),previewWidth=Math.max(1,Math.floor(width*factor)),previewHeight=Math.max(1,Math.floor(height*factor));
+  const summary={matched:positions.size,missing:missing.length,missingSample:missing.slice(0,20),unknownPixels,reservedPixels,unknownColorSample:[...unknownColors].map(k=>k.toString(16).padStart(6,'0'))};
+  return {bytes,width,height,signedHeight,offset,stride,positions,previewWidth,previewHeight,summary,colors:new Map([...colors].map(([key,p])=>[key,p.id]))};
+}
+// Reattach interactive methods after transferring validated raster data from a worker.
+function hydrateProvinceBitmap(data){
+  const {bytes,width,height,signedHeight,offset,stride,positions,previewWidth,previewHeight,summary,colors}=data;
+  const row=y=>offset+(signedHeight<0?y:height-1-y)*stride;
+  const keyAt=i=>bytes[i+2]*65536+bytes[i+1]*256+bytes[i];
   function viewport(zoom=1,cx=width/2,cy=height/2){
     if(!Number.isFinite(zoom)||zoom<1||zoom>16||!Number.isFinite(cx)||!Number.isFinite(cy))throw new RangeError('Invalid viewport');
     const w=width/zoom,h=height/zoom;
@@ -37,7 +45,7 @@ function readProvinceBitmap(bytes, provinces){
     validateView(v);
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=previewWidth||y>=previewHeight)return null;
     const [sx,sy]=sourcePixel(v,x,y),key=keyAt(row(sy)+sx*3),p=colors.get(key);
-    return {id:p?.id??null,x:sx,y:sy,kind:p?'province':key===0?'reserved':'unknown'};
+    return {id:p??null,x:sx,y:sy,kind:p!==undefined?'province':key===0?'reserved':'unknown'};
   }
   function renderViewport(v){
     validateView(v);const rgba=new Uint8ClampedArray(previewWidth*previewHeight*4);
@@ -49,9 +57,11 @@ function readProvinceBitmap(bytes, provinces){
     validateView(v);if(!Number.isFinite(fx)||!Number.isFinite(fy)||fx<0||fx>1||fy<0||fy>1)throw new RangeError('Invalid zoom anchor');
     const w=width/zoom,h=height/zoom;return viewport(zoom,v.x+fx*v.w+(.5-fx)*w,v.y+fy*v.h+(.5-fy)*h);
   }
-  const rgba=renderViewport(viewport());
-  return {width,height,positions,previewWidth,previewHeight,rgba,viewport,pick,renderViewport,pan,zoomAt,summary:{matched:positions.size,missing:missing.length,missingSample:missing.slice(0,20),unknownPixels,reservedPixels,unknownColorSample:[...unknownColors].map(k=>k.toString(16).padStart(6,'0'))}};
+  const rgba=data.rgba??renderViewport(viewport());
+  return {width,height,positions,previewWidth,previewHeight,rgba,viewport,pick,renderViewport,pan,zoomAt,summary};
 }
+function readProvinceBitmap(bytes,provinces){return hydrateProvinceBitmap(scanProvinceBitmap(bytes,provinces));}
+function readProvinceBitmapData(bytes,provinces){const data=scanProvinceBitmap(bytes,provinces);data.rgba=hydrateProvinceBitmap(data).rgba;return data;}
 function projectRailPath(bitmap,path){
   if(!Array.isArray(path)||path.length>100000)throw new Error('Invalid route path');
   const points=path.map(id=>{const p=bitmap.positions.get(id);return p?{id,x:(p.x+.5)*bitmap.previewWidth/bitmap.width,y:(p.y+.5)*bitmap.previewHeight/bitmap.height}:null});
@@ -61,4 +71,4 @@ function projectRailPath(bitmap,path){
     }segments.push([a,b]);}
   return {points,segments,missing:points.filter(p=>!p).length,omitted:Math.max(0,points.length-1)-segments.length};
 }
-module.exports={readProvinceBitmap,projectRailPath};
+module.exports={readProvinceBitmap,readProvinceBitmapData,hydrateProvinceBitmap,projectRailPath};
