@@ -1,0 +1,8 @@
+# Planner 0.19 / integrator 0.7 handoff
+Verified prior PR23 push and PR CI. Core/test changes in this branch only: streaming map lines, reserved black/duplicate zero, conservative max-min declared railway level then shortest hops, declared campaign context in aggregate export. All four modified/new code and test blob hashes matched local. Full UI, integrator and CLI are in source archives, not this PR.
+- HOI4_Companion_Kit_0.19.zip SHA256 accd857b8b29e5d6744e4d4fd993ea3663f95f937353332d60a86539eba02f09
+- HOI4_Frontage_Planner_0.19.zip SHA256 08d52ce3f8cf382f9832b51cc47bc55754348dc6a1a01229f4c66143e7b4fa41
+- HOI4_Integration_Tool_0.7.zip SHA256 3e50676cc3e92a6b0d9a0a66182322de07412aad964be479cf6f2e0d9a36b7e5
+- Planner HTML SHA256 6c0b491d418f64ef21c221e0fd0d2572e5589cb26f4854361baf2c505f7b5941
+- Integrator HTML SHA256 12e8ce93c78328f703d6046c824fa20012b9df985cbc3e14e3cdb15f0c887571
+Local QA: 134 Node + 28 Python planner; 40 Chromium planner runs including touch. Integrator 23 custom suites (one conditional extracted UI270), 16 legacy/upgrade Node tests, 7 CLI tests, 6 Chromium runs with five legacy suffixes each in upgrade suite. Repeated automated tests from clean kit extraction; manifest, deterministic ZIP and HTML rebuilds verified. Browser set_content (file:// blocked). Synthetic 2M blank-line benchmark median 590.9 to 117.1 ms, peak process RSS 223548 to 34168 KiB. No real-game capacity claim, no actual latest encyclopedia integration, no binary save decoder or physical device/Windows QA. CLI exclusive hard-link publication only in local source kit. Use actual current encyclopedia, do not roll back to extracted UI270. Main unchanged.
