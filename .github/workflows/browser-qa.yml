@@ -1,0 +1,57 @@
+name: Offline browser QA
+on:
+  pull_request:
+    paths:
+      - 'planner-ui/**'
+      - 'integrator/**'
+      - 'src/**'
+      - 'adapters/**'
+      - 'qa/real_origin.py'
+      - '.github/workflows/browser-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [360, 768, 1440]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Expose pinned Chromium at the existing test path
+        run: |
+          CHROMIUM=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          test -x "$CHROMIUM"
+          sudo ln -sfn "$CHROMIUM" /usr/bin/chromium
+      - run: python planner-ui/build.py && python integrator/build.py
+      - name: Planner regression
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+        run: |
+          for test in planner-ui/tests/*browser.py; do
+            python "$test" || exit 1
+          done
+      - name: Touch scenario
+        if: matrix.width == 360
+        env:
+          QA_TOUCH_ONLY: '1'
+        run: python planner-ui/tests/browser.py
+      - name: Integrator worker and actual origins
+        if: matrix.width == 360
+        run: |
+          python integrator/worker_browser.py
+          python qa/real_origin.py
