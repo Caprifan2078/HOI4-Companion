@@ -23,6 +23,7 @@ function compareSnapshots(map,identity,before,after){
     counts.moved++;at(from).outgoing++;at(to).incoming++;
     const key=from+':'+to;if(!moves.has(key))moves.set(key,{from,to,count:0});moves.get(key).count++;
   }
-  return {status:'ok',provenance:'declared-match-not-authenticated',beforeDate:a.date,afterDate:b.date,beforeGameHour:a.gameHour,afterGameHour:b.gameHour,scope:a.scope,counts,coverage:{before:a.counts,after:b.counts,distinctValidIds:ids.size},provinces:[...byProvince.values()].sort((a,b)=>a.id-b.id),moves:[...moves.values()].sort((a,b)=>b.count-a.count||a.from-b.from||a.to-b.to)};
+  const context=Object.fromEntries(['campaign','checksum','version','modFingerprint','mapFingerprint','scope'].map(k=>[k,before.meta[k]]));
+  return {status:'ok',provenance:'declared-match-not-authenticated',context,beforeDate:a.date,afterDate:b.date,beforeGameHour:a.gameHour,afterGameHour:b.gameHour,scope:a.scope,counts,coverage:{before:a.counts,after:b.counts,distinctValidIds:ids.size},provinces:[...byProvince.values()].sort((a,b)=>a.id-b.id),moves:[...moves.values()].sort((a,b)=>b.count-a.count||a.from-b.from||a.to-b.to)};
 }
 module.exports={compareSnapshots};
