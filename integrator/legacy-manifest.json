@@ -1,0 +1,50 @@
+[
+  {
+    "bundle": "audit-0.2",
+    "size": 38227,
+    "sha256": "f878ba88eedbef60931adb2924883bb039879c7f53fd250bac9248cff290101d",
+    "marker": "<!-- HOI4-COMPANION-AUDIT-BUNDLE:0.2:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.15",
+    "size": 172037,
+    "sha256": "4b7e6580d41cbd779d310fd2bcceea703003a45ff77d5f4f3e8492f5447b2246",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.15:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.16",
+    "size": 179953,
+    "sha256": "a43151ffa7ca573236256f224ed89bf43689dcdd1fcdd90a0859fb042b55d70e",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.16:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.17",
+    "size": 183549,
+    "sha256": "a3f1f272ef036831997c574c81983f87cac4fd6cc98d3571ce6724535cee38cd",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.17:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.18",
+    "size": 185997,
+    "sha256": "9b53921230f067ce40c2de1ef515c7d225d7acb021a6ac976c887f2e0d11a7f1",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.18:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.19",
+    "size": 189569,
+    "sha256": "992573e01dd5e9ce9951eb07e192d9ebb2d521ce5e18b61e7230d485d08573f0",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.19:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.20",
+    "size": 222801,
+    "sha256": "ca4d202b9798acc7f5e4b920ff45a735e8df4ea8a2a7500fcf235fad790d1d62",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.20:BEGIN -->\n"
+  },
+  {
+    "bundle": "planner-0.21",
+    "size": 268665,
+    "sha256": "9ead8dd6c2e7fa93899eb7cf1cba9c85e00fdc624075ff484b45d6ebdf8a89c7",
+    "marker": "<!-- HOI4-COMPANION-PLANNER-BUNDLE:0.21:BEGIN -->\n"
+  }
+]

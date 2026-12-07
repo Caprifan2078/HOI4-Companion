@@ -1,5 +1,6 @@
 'use strict';
 const {compareSnapshots}=require('./snapshot-diff.cjs');
+const {provinceFingerprint,snapshotProjection}=require('./map-snapshot.cjs');
 const {inspectRawSave,prepareRawSnapshot,combineRawSnapshots}=require('./raw-snapshot.cjs');
 const {unpackSaveContainer}=require('./save-container.cjs');
 // Transfer only the province attributes actually used by endpoint comparison.
@@ -44,4 +45,16 @@ async function runCampaignJob({mode,files,map,identity,declared},progress=()=>{}
   const pair=combineRawSnapshots(...values);
   return {result:compareSnapshots(map,identity,pair.before,pair.after),source:pair.source};
 }
-module.exports={compactComparisonMap,analyzeRawPair,runCampaignJob};
+// One snapshot and map identity share the existing local worker protocol.
+async function runSnapshotJob({mode,map,identity,files},progress=()=>{}){
+  if(mode==='identity'){
+    progress('Вычисление отпечатка карты…');
+    return {fingerprint:await provinceFingerprint(map)};
+  }
+  if(mode!=='snapshot'||!Array.isArray(files)||files.length!==1||!(files[0] instanceof Blob)||files[0].size>32*1024*1024)throw Error('Выберите JSON до 32 МиБ.');
+  progress('Чтение снимка…');
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await files[0].arrayBuffer()));
+  progress('Сопоставление провинций…');
+  return snapshotProjection(map,identity,data);
+}
+module.exports={compactComparisonMap,analyzeRawPair,runCampaignJob,runSnapshotJob};
