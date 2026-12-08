@@ -4,6 +4,7 @@ on:
     paths:
       - 'planner-ui/**'
       - 'integrator/**'
+      - 'map-lab/**'
       - 'src/**'
       - 'adapters/**'
       - 'qa/real_origin.py'
@@ -55,3 +56,21 @@ jobs:
         run: |
           python integrator/worker_browser.py
           python qa/real_origin.py
+      - name: Historical atlas and bundled navigation
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+          QA_BUNDLE: '1'
+          QA_SCREENSHOT: atlas-${{ matrix.width }}.png
+        run: |
+          python planner-ui/library-preview.py
+          python map-lab/build-atlas.py
+          python map-lab/bundle-atlas.py
+          python map-lab/atlas-browser.py
+      - name: Retain atlas screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-screenshot-${{ matrix.width }}-${{ github.sha }}
+          path: atlas-${{ matrix.width }}.png
+          if-no-files-found: ignore
+          retention-days: 7

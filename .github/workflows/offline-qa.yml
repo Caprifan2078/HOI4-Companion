@@ -60,3 +60,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Build reproducible atlas and linked Planner copy
+        run: |
+          python map-lab/build-atlas.py
+          python map-lab/bundle-atlas.py
+          cp dist-atlas/SHA256SUMS /tmp/atlas-sha256
+          python map-lab/build-atlas.py
+          python map-lab/bundle-atlas.py
+          cmp /tmp/atlas-sha256 dist-atlas/SHA256SUMS
+          (cd dist-atlas && sha256sum -c SHA256SUMS)
+          python tools/check_html.py dist-atlas/HOI4_Historical_Atlas.html
+          python tools/check_html.py dist-atlas/HOI4_Frontage_Planner_Library_Preview.html
+          python qa/check_ids.py dist-atlas/HOI4_Historical_Atlas.html dist-atlas/HOI4_Frontage_Planner_Library_Preview.html
+      - name: Retain separate linked Atlas Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-historical-atlas-${{ github.sha }}
+          path: dist-atlas/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
