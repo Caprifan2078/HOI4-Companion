@@ -52,3 +52,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Retain licensed annual historical reference dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-map-reference-${{ github.sha }}
+          path: map-lab/historical-reference.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
