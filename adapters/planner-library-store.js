@@ -29,3 +29,22 @@ function plannerLibrary(storage,isVisible){
   return {...reply,ok:true,items:next,trash,rawBackup:serialized};
  }catch(e){return {...reply,ok:false,error:String(e.message||e).slice(0,200)};}};
 }
+// Use in the trusted parent, not the sandboxed iframe. All cooperating writers
+// must use this lock name; legacy direct localStorage writers remain unsafe.
+function lockedPlannerLibrary(storage,isVisible,getLocks=()=>navigator.locks){
+ const store=plannerLibrary(storage,isVisible);
+ return async m=>{
+  if(!m||m.type!=='planner-library'||!Number.isSafeInteger(m.request)||!isVisible())return null;
+  if(m.action==='read')return store(m);
+  const fail=error=>({type:'planner-library-result',request:m.request,ok:false,error});
+  try{
+   const locks=getLocks();
+   if(!locks||typeof locks.request!=='function')return fail('Без безопасной блокировки доступно только чтение.');
+   return await locks.request('hoi4.planner.library.v1',{mode:'exclusive',ifAvailable:true},lock=>{
+    if(!isVisible())return null;
+    if(!lock)return fail('Библиотека занята другой вкладкой. Повторите операцию.');
+    return store(m);
+   });
+  }catch{return fail('Не удалось получить безопасную блокировку. Данные не перезаписывались.');}
+ };
+}
