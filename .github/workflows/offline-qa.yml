@@ -52,3 +52,69 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Retain licensed annual historical reference dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-map-reference-${{ github.sha }}
+          path: map-lab/historical-reference.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+      - name: Build reproducible atlas and linked Planner copy
+        run: |
+          python map-lab/build-atlas.py
+          python map-lab/bundle-atlas.py
+          cp dist-atlas/SHA256SUMS /tmp/atlas-sha256
+          python map-lab/build-atlas.py
+          python map-lab/bundle-atlas.py
+          cmp /tmp/atlas-sha256 dist-atlas/SHA256SUMS
+          (cd dist-atlas && sha256sum -c SHA256SUMS)
+          python tools/check_html.py dist-atlas/HOI4_Historical_Atlas.html
+          python tools/check_html.py dist-atlas/HOI4_Frontage_Planner_Library_Preview.html
+          python qa/check_ids.py dist-atlas/HOI4_Historical_Atlas.html dist-atlas/HOI4_Frontage_Planner_Library_Preview.html
+      - name: Retain separate linked Atlas Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-historical-atlas-${{ github.sha }}
+          path: dist-atlas/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+      - name: Build separate game-map preview and three-page suite
+        run: |
+          python map-lab/build-game-map.py
+          python map-lab/bundle-game-map.py
+          cp dist-game-map/SHA256SUMS /tmp/game-map-sha256
+          python map-lab/build-game-map.py
+          python map-lab/bundle-game-map.py
+          cmp /tmp/game-map-sha256 dist-game-map/SHA256SUMS
+          (cd dist-game-map && sha256sum -c SHA256SUMS)
+          python tools/check_html.py dist-game-map/HOI4_Game_Map_Preview.html
+          python tools/check_html.py dist-game-map/HOI4_Historical_Atlas.html
+          python tools/check_html.py dist-game-map/HOI4_Frontage_Planner_Library_Preview.html
+          python qa/check_ids.py dist-game-map/HOI4_Game_Map_Preview.html dist-game-map/HOI4_Historical_Atlas.html dist-game-map/HOI4_Frontage_Planner_Library_Preview.html
+          python -c "import json,re,pathlib; s=pathlib.Path('map-lab/HOI4_Game_Map_Preview.html').read_text(); pathlib.Path('/tmp/game-map-worker.js').write_text(json.loads(re.search(r'<script type=.application/json. id=.gameWorker.>(.*?)</script>',s,re.S).group(1)))"
+          node --check /tmp/game-map-worker.js
+      - name: Retain separate game-map suite
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-game-map-preview-${{ github.sha }}
+          path: dist-game-map/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+      - name: Build and verify full Map Studio 4 Preview
+        run: |
+          python map-lab/build.py
+          echo '560efda0122433cf3e67541e55b73712a6dffcf2f872a9178ae5c044a7d15a00  HOI4_Planner027_Map_Studio4_Preview.html' | sha256sum -c -
+          python tools/check_html.py HOI4_Planner027_Map_Studio4_Preview.html
+          python qa/check_ids.py HOI4_Planner027_Map_Studio4_Preview.html
+          node --test map-lab/map-pack.test.cjs map-lab/bitmap-camera.test.cjs
+      - name: Retain full Map Studio Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-map-studio4-${{ github.sha }}
+          path: HOI4_Planner027_Map_Studio4_Preview.html
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6

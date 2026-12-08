@@ -1,0 +1,81 @@
+/* Map Studio: map-first view, source/date always visible, advanced import collapsed. */
+main[data-view=map]{max-width:1450px;padding:12px 18px}
+main[data-view=map]>.eyebrow,main[data-view=map]>h1,main[data-view=map]>h1+p{display:none}
+main[data-view=map]>.workspace-nav{margin:0 0 6px}
+#mapImport{padding:10px 12px;margin:6px 0;background:#162329;border:1px solid #405156}
+#mapImport .map-workspace-header h2{font-size:23px;margin:0 0 4px;line-height:1.15}
+#mapImport .map-workspace-header p{font-size:12px;color:#b5c5c6}
+#mapImport .atlas-mode{margin:10px 0 8px;gap:8px}
+#mapImport .atlas-mode button{min-height:44px;font-size:14px}
+#mapImport .atlas-workspace{border:1px solid #40575e;border-radius:8px;background:#17262c}
+#mapImport .atlas-viewport canvas{height:clamp(360px,60vh,700px)}
+#mapImport .atlas-viewport{background:#192d36}
+#mapImport .atlas-controls{padding:5px 8px;align-items:center;justify-content:flex-end;background:#20323a}
+#mapImport .atlas-controls button{width:44px;height:40px;font-size:21px}
+#mapImport .atlas-scale{left:10px;bottom:14px}
+#mapImport .atlas-source-badge{font-size:12px;color:#d4dfd9;flex:1;margin-left:44px;line-height:1.2}
+#mapImport .atlas-toolbar{padding:8px 10px;align-items:end;gap:8px}
+#mapImport .atlas-layer{font-size:12px;max-width:300px}
+#mapImport .atlas-toolbar button{min-height:44px;padding:8px 12px}
+#mapImport .atlas-toggle-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 10px 6px}
+#mapImport .atlas-toggle-row label,#mapImport .inline-check{display:flex;align-items:center;flex-direction:row;font-size:13px;gap:7px}
+#mapImport .atlas-toggle-row input,#mapImport .inline-check input{width:19px;height:19px;min-height:19px;padding:0;accent-color:var(--accent)}
+#mapImport .atlas-search{padding:0 10px 6px}
+#mapImport .atlas-search-row{gap:6px}
+#mapImport .atlas-regions{padding:2px 10px 8px;gap:6px}
+#mapImport .atlas-regions button{min-height:42px;font-size:13px}
+#mapImport .atlas-footer{border-top:1px solid #40575e;padding:8px 10px;background:#1a2930}
+#mapImport #atlasInfo{font-size:16px;font-weight:650;margin:0 0 3px}
+#mapImport #atlasSelectionMeta{font-size:12px;color:#b7c8ca;margin:0;line-height:1.4}
+#mapImport .atlas-footer details{margin-top:5px;font-size:12px;color:#b7c8ca}
+#mapImport .atlas-footer small{font-size:12px;margin-top:5px}
+#mapImport .atlas-workspace.map-expanded canvas{height:auto;min-height:150px;flex:1}
+#mapImport #gameRaster{padding:10px;border-radius:8px;margin:0 0 10px}
+#mapImport .game-raster-top h3{font-size:19px}
+#mapImport #gameSource{font-size:12px;margin:3px 0}
+#mapImport .map-folder{border:1px solid #53676b;border-radius:7px;background:#1c3036;padding:10px;margin-bottom:8px}
+#mapImport .map-folder summary,#mapImport .map-extra summary{cursor:pointer;font-weight:650;color:#dce7df;padding:4px 0}
+#mapImport .map-folder p,#mapImport .map-extra p{font-size:12px;line-height:1.4;overflow-wrap:anywhere;margin:6px 0}
+#mapImport .map-folder input[type=file],#mapImport .map-extra input[type=file]{font-size:13px;max-width:100%}
+#mapImport .map-extra{margin:10px 0;border-top:1px solid #40575e;padding-top:6px}
+#mapImport #statePanel{border-top:1px solid #40575e;padding:8px 0;margin-top:6px}
+#mapImport #statePanel .state-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+#mapImport #statePanel .state-bar label:first-child{flex:1;min-width:160px}
+#mapImport #stateSummary{font-size:12px;color:#b7c8ca;line-height:1.4}
+#mapImport #gameStateMatches{margin:6px 0}
+#mapImport #stateStatus,#mapImport #mapFolderStatus{overflow-wrap:anywhere}
+#mapImport #mapFolderStatus[data-error=true]{color:#ffb5a6}
+#mapImport #gameEmpty{padding:12px 0;font-size:15px;margin:0}
+#mapImport .map-extra .atlas-search-row{flex-wrap:wrap}
+#mapImport #gameRaster.map-expanded #gameStateSearch{display:none}
+#mapImport #gameRaster.map-expanded .bitmap-frame{min-height:180px}
+@media(max-width:600px){main[data-view=map]{padding:6px}#mapImport{padding:8px;margin:6px 0}#mapImport .map-workspace-header h2{font-size:20px}#mapImport .atlas-mode{margin:6px 0}#mapImport .atlas-viewport canvas{height:clamp(300px,54vh,530px)}#mapImport .atlas-controls button{height:40px;width:40px}#mapImport .atlas-source-badge{font-size:11px;margin-left:40px}#mapImport .atlas-toolbar{padding:7px;gap:5px}#mapImport .atlas-toolbar button{font-size:13px}#mapImport .atlas-toggle-row{padding-left:7px}#mapImport .atlas-search{padding:0 7px 5px}#mapImport .atlas-regions{padding:0 7px 5px}#mapImport .atlas-regions button{font-size:12px}#mapImport .atlas-footer{padding:7px}#mapImport .atlas-workspace.map-expanded canvas{min-height:150px}#mapImport .map-folder .atlas-search-row button{flex:1}#mapImport #statePanel .state-bar label:first-child{min-width:120px}}
+main[data-view=map]>.workspace-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:thin;margin:0 0 6px}
+main[data-view=map]>.workspace-nav button{flex:1 0 auto;min-width:0;padding:7px 10px;font-size:13px;white-space:nowrap;min-height:44px}
+main[data-view=map]>#workspaceHint{display:none}
+#mapImport .atlas-scale{position:static;flex:0 0 auto;font-size:12px;padding:4px 7px}
+#mapImport .atlas-source-badge{margin:0;min-width:0;flex:1;overflow-wrap:anywhere}
+#mapImport .atlas-selection{padding:9px 10px;background:#1a2930;border-bottom:1px solid #40575e}
+#mapImport .atlas-selection #atlasInfo{font-size:15px;line-height:1.35}
+#mapImport .atlas-selection #atlasSelectionMeta{font-size:12px;line-height:1.35}
+@media(max-width:600px){#mapImport .atlas-viewport canvas{height:clamp(300px,49vh,430px)}#mapImport .atlas-selection{padding:7px}#mapImport .atlas-source-badge{font-size:11px}#mapImport .atlas-controls{gap:4px;padding:5px}}
+/* Keep primary camera controls with the viewport, not under advanced fields. */
+#mapImport #bitmapQuickTools{margin:4px 0 8px;flex-shrink:0}
+#mapImport #bitmapQuickTools .bitmap-tools{display:flex;align-items:center;gap:5px}
+#mapImport #bitmapQuickTools button{min-height:44px;font-size:13px;flex:0 0 auto}
+#mapImport #bitmapRegion[aria-pressed=true]{background:var(--accent);color:#15221a}
+#mapImport #bitmapZoomLabel{margin-left:auto;font-size:12px}
+#mapImport .atlas-source-badge{font-weight:550}
+#mapImport #bitmapPickInfo{margin:6px 0;line-height:1.45}
+#mapImport #bitmapSelection:not([hidden]){border-left:2px solid #e8c67d;padding-left:9px;margin:6px 0}
+@media(max-width:600px){#mapImport #bitmapQuickTools .bitmap-tools{display:grid;grid-template-columns:44px 44px minmax(0,1fr) minmax(0,1fr) auto;gap:4px}#mapImport #bitmapQuickTools button{padding:5px;font-size:12px;min-width:0}#mapImport #bitmapZoomLabel{margin-left:0}#mapImport .atlas-mode button{font-size:13px}}
+/* A single prominent search; detailed diagnostics and specialist fields are secondary. */
+#gameQuickSearch{margin:8px 0 10px;padding:8px 0;border-bottom:1px solid #40575e}
+#gameQuickSearch label{font-size:13px;font-weight:650;color:var(--text);margin-bottom:5px}
+#gameQuickSearch .atlas-search-row{gap:6px;align-items:center;margin:0 0 4px}
+#gameQuickSearch .atlas-search-row input,#gameQuickSearch .atlas-search-row select{min-width:0;flex:1 1 0;width:0}
+#gameQuickSearch .atlas-search-row button{min-height:44px;flex-shrink:0}
+#gameQuickSearch .atlas-search-row:has(>select[hidden]){display:none}
+#gameQuickStatus:empty{display:none}
+#gameQuickStatus{font-size:13px;overflow-wrap:anywhere;margin:4px 0}
+#stateDiagnostics{margin:8px 0}
