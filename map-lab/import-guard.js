@@ -1,7 +1,7 @@
 // A single transaction lease across folder, state-only and four-file imports.
 // Independent map navigation and calculations are not blocked.
 function makeMapImportGuard(doc){
- const ids=['mapFolderFiles','mapFolderLoad','mapFolderCancel','stateFiles','stateLoad','stateCancel','mapBundleFiles','mapBundleLoad','mapBundleCancel','mapQuickDemo','mapVersion','mapMods','mapDef','mapRails','mapHubs','mapLoad','mapCancel','mapDemo','mapClear','bitmapFile','bitmapLoad','bitmapCancel','bitmapDemo','bitmapClear'];
+ const ids=['mapFolderFiles','mapFolderLoad','mapFolderCancel','stateFiles','stateLoad','stateCancel','mapBundleFiles','mapBundleLoad','mapBundleCancel','mapQuickDemo','mapVersion','mapMods','mapDef','mapRails','mapHubs','mapLoad','mapCancel','mapDemo','mapClear','bitmapFile','bitmapLoad','bitmapCancel','bitmapDemo','bitmapClear','mapPackFile','mapPackLoad','mapPackCancel','mapPackSave'];
  const protectedIds=new Set(ids);let active=null;
  function block(e){const target=e.target?.closest?.('[id]');if(!active||!target||!protectedIds.has(target.id)||active.allowed.has(target.id))return;e.preventDefault();e.stopImmediatePropagation();}
  for(const name of ['click','input','change'])doc.addEventListener(name,block,true);

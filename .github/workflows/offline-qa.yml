@@ -103,3 +103,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Build and verify full Map Studio 4 Preview
+        run: |
+          python map-lab/build.py
+          echo '560efda0122433cf3e67541e55b73712a6dffcf2f872a9178ae5c044a7d15a00  HOI4_Planner027_Map_Studio4_Preview.html' | sha256sum -c -
+          python tools/check_html.py HOI4_Planner027_Map_Studio4_Preview.html
+          python qa/check_ids.py HOI4_Planner027_Map_Studio4_Preview.html
+          node --test map-lab/map-pack.test.cjs map-lab/bitmap-camera.test.cjs
+      - name: Retain full Map Studio Preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-map-studio4-${{ github.sha }}
+          path: HOI4_Planner027_Map_Studio4_Preview.html
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6

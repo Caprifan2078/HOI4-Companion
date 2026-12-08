@@ -82,3 +82,22 @@ jobs:
           python map-lab/build-game-map.py
           python map-lab/bundle-game-map.py
           python map-lab/game-map-browser.py
+      - name: Full Map Studio 4 browser regression
+        if: matrix.width == 360
+        run: |
+          python map-lab/build.py
+          for test in test_map test_game_folder test_studio2 test_smoke test_access test_victory_points test_import_race test_map_pack test_cancel_reentry; do
+            python "map-lab/$test.py" || exit 1
+          done
+      - name: Retain full Studio screenshots
+        if: always() && matrix.width == 360
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio4-screenshots-${{ github.sha }}
+          path: |
+            map-lab/history-360.png
+            map-lab/history-1440.png
+            map-lab/victory-360.png
+            map-lab/victory-1440.png
+          if-no-files-found: ignore
+          retention-days: 7
