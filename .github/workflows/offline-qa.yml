@@ -80,3 +80,26 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Build separate game-map preview and three-page suite
+        run: |
+          python map-lab/build-game-map.py
+          python map-lab/bundle-game-map.py
+          cp dist-game-map/SHA256SUMS /tmp/game-map-sha256
+          python map-lab/build-game-map.py
+          python map-lab/bundle-game-map.py
+          cmp /tmp/game-map-sha256 dist-game-map/SHA256SUMS
+          (cd dist-game-map && sha256sum -c SHA256SUMS)
+          python tools/check_html.py dist-game-map/HOI4_Game_Map_Preview.html
+          python tools/check_html.py dist-game-map/HOI4_Historical_Atlas.html
+          python tools/check_html.py dist-game-map/HOI4_Frontage_Planner_Library_Preview.html
+          python qa/check_ids.py dist-game-map/HOI4_Game_Map_Preview.html dist-game-map/HOI4_Historical_Atlas.html dist-game-map/HOI4_Frontage_Planner_Library_Preview.html
+          python -c "import json,re,pathlib; s=pathlib.Path('map-lab/HOI4_Game_Map_Preview.html').read_text(); pathlib.Path('/tmp/game-map-worker.js').write_text(json.loads(re.search(r'<script type=.application/json. id=.gameWorker.>(.*?)</script>',s,re.S).group(1)))"
+          node --check /tmp/game-map-worker.js
+      - name: Retain separate game-map suite
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-game-map-preview-${{ github.sha }}
+          path: dist-game-map/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6

@@ -74,3 +74,11 @@ jobs:
           path: atlas-${{ matrix.width }}.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Game map real-parser import and bundled navigation
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+          QA_GAME_BUNDLE: '1'
+        run: |
+          python map-lab/build-game-map.py
+          python map-lab/bundle-game-map.py
+          python map-lab/game-map-browser.py
