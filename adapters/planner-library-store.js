@@ -32,11 +32,13 @@ function plannerLibrary(storage,isVisible){
 // Use in the trusted parent, not the sandboxed iframe. All cooperating writers
 // must use this lock name; legacy direct localStorage writers remain unsafe.
 function lockedPlannerLibrary(storage,isVisible,getLocks=()=>navigator.locks){
- const store=plannerLibrary(storage,isVisible);
+ const store=plannerLibrary(storage,isVisible);let busy=false;
  return async m=>{
   if(!m||m.type!=='planner-library'||!Number.isSafeInteger(m.request)||!isVisible())return null;
-  if(m.action==='read')return store(m);
   const fail=error=>({type:'planner-library-result',request:m.request,ok:false,error});
+  if(busy)return fail('Предыдущая операция ещё выполняется.');
+  if(m.action==='read')return store(m);
+  busy=true;
   try{
    const locks=getLocks();
    if(!locks||typeof locks.request!=='function')return fail('Без безопасной блокировки доступно только чтение.');
@@ -46,5 +48,6 @@ function lockedPlannerLibrary(storage,isVisible,getLocks=()=>navigator.locks){
     return store(m);
    });
   }catch{return fail('Не удалось получить безопасную блокировку. Данные не перезаписывались.');}
+  finally{busy=false;}
  };
 }
