@@ -12,12 +12,13 @@ self.onmessage=async({data})=>{try{
  report('Чтение сети…');const map=importStartingMap(...await Promise.all(names.slice(0,3).map(n=>read(by.get(n)))));
  report('Проверка растра…');const raster=scanProvinceBitmap(new Uint8Array(await by.get('provinces.bmp').arrayBuffer()),map.provinces);
  let political=null;
- if(states.length){const rows=[];for(let i=0;i<states.length;i++){const f=states[i];try{const tree=C.parse(await read(f)),row=C.stateFromTree(tree);row.victory=V.read(tree,row,C.day,C.dates);rows.push(row)}catch(e){throw Error(f.name+': '+String(e.message||e).slice(0,200))}if(i%50===0)report('Области: '+(i+1)+' / '+states.length)}const base=C.combine(rows,map.provinces),loc=new Map(),vpNames=new Map();
+ if(states.length){const rows=[];for(let i=0;i<states.length;i++){const f=states[i];try{const tree=C.parse(await read(f)),row=C.stateFromTree(tree);row.victory=V.read(tree,row,C.day,C.dates);rows.push(row)}catch(e){throw Error(f.name+': '+String(e.message||e).slice(0,200))}if(i%50===0)report('Области: '+(i+1)+' / '+states.length)}const base=C.combine(rows,map.provinces),loc=new Map(),vpNames=new Map(),locAliases=new Map(),vpAliases=new Map();
+ function merge(values,primary,aliases){for(const [key,value] of values){if(!primary.has(key)){primary.set(key,value);continue;}if(primary.get(key)===value)continue;let list=aliases.get(key);if(!list)aliases.set(key,list=[]);if(list.length<4&&!list.includes(value))list.push(value);}}
  // Prefer Russian files, then English, then other selected files. First label wins.
  const rank=f=>/russian/i.test(f.name)?0:/english/i.test(f.name)?1:2;
- for(const f of [...locales].sort((a,b)=>rank(a)-rank(b))){const t=await read(f);C.localization(t,loc);V.names(t,vpNames)}
+ for(const f of [...locales].sort((a,b)=>rank(a)-rank(b))){const t=await read(f);merge(C.localization(t),loc,locAliases);merge(V.names(t),vpNames,vpAliases)}
  let colors=new Map(),colorWarning='';if(colorFile){try{const c=C.countryColors(await read(colorFile));colors=c.colors;if(c.ignored)colorWarning='Неподдерживаемые цвета: '+c.ignored}catch(e){colorWarning='Цвета не разобраны: '+String(e.message||e).slice(0,150)}}
- political={...base,loc,vpNames,colors,colorWarning,victory:V.collect(rows,C.dates)};
+ political={...base,loc,vpNames,locAliases,vpAliases,colors,colorWarning,victory:V.collect(rows,C.dates)};
  }
  report('Подготовка карты…');self.postMessage({result:{map,raster,political}},[raster.bytes.buffer]);
 }catch(e){self.postMessage({error:String(e.message||e).slice(0,400)})}};
