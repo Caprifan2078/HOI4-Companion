@@ -3,7 +3,8 @@ const {mapSha256:unitSha257}=require('../src/map-snapshot.cjs');
 // Same bounded provenance rules as the local UI257 audit. No game files committed.
 async function unitInput257(file,buffer){
  if(typeof file!=='string'||!file.trim()||file.length>255||/[\u0000-\u001f\u007f]/u.test(file)||!(buffer instanceof ArrayBuffer)||buffer.byteLength>8*1024*1024)throw Error('Некорректный исходный файл');
- const bytes=new Uint8Array(buffer);let digest;
+ // Own a stable snapshot before yielding to asynchronous WebCrypto.
+ const bytes=new Uint8Array(buffer).slice();let digest;
  if(globalThis.crypto?.subtle){try{const d=await crypto.subtle.digest('SHA-256',bytes);digest=Array.from(new Uint8Array(d),v=>v.toString(16).padStart(2,'0')).join('');}catch{digest=unitSha257(bytes)}}else digest=unitSha257(bytes);
  let text,encoding='utf-8';try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{encoding='windows-1252';text=new TextDecoder(encoding).decode(bytes)}
  return {text,source:{file,bytes:bytes.byteLength,sha256:'sha256:'+digest,encoding}};
