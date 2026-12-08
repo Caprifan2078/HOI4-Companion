@@ -55,7 +55,8 @@ def run():
         expect(page.locator('#gameStatus')).to_contain_text('Локальный импорт',timeout=20000)
         expect(page.locator('#gameStatus')).to_contain_text('12 × 8')
         assert page.locator('#gameMode').input_value()=='terrain'
-        assert page.locator('#gameMode option[value=owner]').is_disabled()
+        # Playwright's actionability is_disabled() does not recognize native option.disabled.
+        assert page.locator('#gameMode option[value=owner]').evaluate('e=>e.disabled && e.matches(":disabled")')
         page.locator('#gameMode').select_option('province')
         page.locator('#gameReset').click();expect(page.locator('#gameZoom')).to_have_text('1.0×')
         canvas=page.locator('#gameCanvas');canvas.scroll_into_view_if_needed();box=canvas.bounding_box();w,h=box['width'],box['height'];scale=min(w/12,h/8)
