@@ -12,7 +12,8 @@ async function unitInput257(file,buffer){
 function manifest257(value){
   if(value===undefined||value===null)return null;
   if(!Array.isArray(value)||!value.length||value.length>300)throw Error('Некорректный список исходных файлов');
-  let total=0;const rows=value.map(x=>{
+  let total=0;const rows=Array.from({length:value.length},(_,i)=>{
+   const x=value[i];
    if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.file!=='string'||!x.file.trim()||x.file.length>255||/[\u0000-\u001f\u007f]/u.test(x.file)||!Number.isSafeInteger(x.bytes)||x.bytes<0||x.bytes>8*1024*1024||typeof x.sha256!=='string'||!/^sha256:[a-f0-9]{64}$/.test(x.sha256)||!['utf-8','windows-1252'].includes(x.encoding))throw Error('Некорректная запись исходного файла');
    total+=x.bytes;return Object.freeze({file:x.file,bytes:x.bytes,sha256:x.sha256,encoding:x.encoding});
   });if(total>64*1024*1024)throw Error('Превышен суммарный размер исходных файлов');return Object.freeze(rows);
