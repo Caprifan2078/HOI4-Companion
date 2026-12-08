@@ -38,3 +38,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 6
+      - name: Build and verify independent Library Preview
+        run: |
+          python planner-ui/library-preview.py
+          echo '09c7f99e69d7e45546d400baf88c969416e89d1da8a427bb441ec3bba7334d5c  planner-ui/HOI4_Frontage_Planner_Library_Preview.html' | sha256sum -c -
+          python tools/check_html.py planner-ui/HOI4_Frontage_Planner_Library_Preview.html
+          python qa/check_ids.py planner-ui/HOI4_Frontage_Planner_Library_Preview.html
+      - name: Retain separate library preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-library-preview-${{ github.sha }}
+          path: planner-ui/HOI4_Frontage_Planner_Library_Preview.html
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6

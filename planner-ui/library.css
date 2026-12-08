@@ -1,0 +1,12 @@
+#namedLibrary{border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
+#namedLibrary h3{margin:0 0 6px;font-size:18px}
+#namedLibrary label{margin:12px 0 8px}
+#namedLibrary .library-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0 12px}
+#namedLibrary button{min-height:44px;padding:8px 10px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#namedLibrary button:disabled{opacity:.42;cursor:not-allowed}
+#namedLibrary input:disabled,#namedLibrary select:disabled{opacity:.65;cursor:not-allowed}
+#namedLibrary button:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+#libraryStatus[data-error=true]{color:#ffb5a6;overflow-wrap:anywhere}
+#libraryTrash{border-top:1px solid var(--border);margin-top:12px;padding-top:8px}
+#libraryTrashName{overflow-wrap:anywhere}
+@media(max-width:600px){#namedLibrary .library-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#libraryAdd,#libraryRestore{grid-column:1/-1}}
