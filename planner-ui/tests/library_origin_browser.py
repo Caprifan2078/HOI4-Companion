@@ -94,6 +94,20 @@ try:
         assert other.evaluate("k=>localStorage.getItem(k)",key)==latest
         assert call(g,"read")["ok"]
         assert call(g,"add",name="Гамма",text=project(4))["ok"]
+        assert call(f,"read")["ok"]
+        assert call(f,"remove",name="Альфа")["ok"]
+        trash_bytes=page.evaluate("k=>localStorage.getItem(k)",key)
+        assert json.loads(trash_bytes)["version"]==2
+        assert not call(f,"remove",name="Бета")["ok"]
+        context.close()
+        context=launch()
+        page=context.pages[0];f=setup(page)
+        assert page.evaluate("k=>localStorage.getItem(k)",key)==trash_bytes
+        trash_result=call(f,"read")
+        assert trash_result["trash"]=={"name":"Альфа","text":project(2)}
+        assert call(f,"restore")["ok"]
+        assert json.loads(page.evaluate("k=>localStorage.getItem(k)",key))["version"]==1
+        print("PASS: actual-origin trash persists across restart and restores exact project")
         rows=json.loads(page.evaluate("k=>localStorage.getItem(k)",key))["items"]
         damaged=json.dumps({"version":1,"items":[rows[0],{"name":"bad","text":"{"},rows[1],rows[2]]},ensure_ascii=False)
         page.evaluate("([k,v])=>localStorage.setItem(k,v)",[key,damaged])
