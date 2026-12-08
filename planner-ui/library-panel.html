@@ -1,0 +1,12 @@
+<section id="namedLibrary" aria-labelledby="libraryHeading">
+<h3 id="libraryHeading">Библиотека проектов</h3>
+<p class="muted">До 32 проектов, 1 МиБ на библиотеку. Данные хранятся в профиле браузера. Скачивайте резервные копии; с диска запись может быть недоступна.</p>
+<p id="libraryStatus" role="status" aria-live="polite">Обновите список проектов.</p>
+<div class="library-actions"><button type="button" id="libraryRead">Обновить список</button><button type="button" id="libraryBackup" disabled>Резервная копия JSON</button></div>
+<label>Импорт копии без перезаписи<input type="file" id="libraryImport" accept=".json,application/json" disabled></label>
+<label>Имя нового проекта / для переименования<input type="text" id="libraryName" maxlength="80" autocomplete="off"></label>
+<div class="library-actions"><button type="button" id="libraryAdd" disabled>Сохранить текущий</button><button type="button" id="libraryRename" disabled>Переименовать</button></div>
+<label>Сохранённые проекты<select id="libraryItems" disabled><option value="">Нет проектов</option></select></label>
+<div class="library-actions"><button type="button" id="libraryOpen" disabled>Открыть</button><button type="button" id="libraryExport" disabled>Скачать проект</button><button type="button" id="libraryRemove" disabled>В корзину</button></div>
+<div id="libraryTrash" hidden><p id="libraryTrashName"></p><div class="library-actions"><button type="button" id="libraryRestore" disabled>Восстановить</button><button type="button" id="libraryTrashExport" disabled>Скачать из корзины</button><button type="button" id="libraryPurge" disabled>Очистить корзину</button></div><small>Для восстановления под другим именем заполните поле имени. Очистка корзины необратима.</small></div>
+</section>
