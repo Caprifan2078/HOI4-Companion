@@ -1,5 +1,5 @@
 // Standalone trusted top-level planner only. Embedded planners retain file import/export.
-function mountPlannerLibrary({capture,stage,decode}){
+function mountPlannerLibrary({capture,stage,discard,decode}){
  const el=id=>document.getElementById(id), select=el('libraryItems'), name=el('libraryName');
  const key='hoi4.planner.library.v1';let sequence=0,busy=false,stale=true,items=[],trash=null,rawBackup=null,damaged=0,epoch=0;
  let topLevel=false,writeCapable=false;
@@ -34,7 +34,7 @@ function mountPlannerLibrary({capture,stage,decode}){
  el('libraryRead').onclick=()=>request('read');
  el('libraryAdd').onclick=()=>{try{const text=JSON.stringify(capture(),null,2);decode(text);request('add',{name:name.value,text})}catch(e){status('Текущий проект не прошёл проверку: '+String(e.message).slice(0,160),true)}};
  el('libraryRename').onclick=()=>{const item=picked();if(item)request('rename',{oldName:item.name,name:name.value})};
- el('libraryOpen').onclick=()=>{const item=picked();if(!item)return;try{stage(decode(item.text));status('Проект проверен. Подтвердите замену в предварительном просмотре выше.');el('projectPreview').scrollIntoView({block:'nearest'});}catch(e){status('Проект не прошёл полную проверку. Текущие данные сохранены.',true)}};
+ el('libraryOpen').onclick=()=>{const item=picked();if(!item)return;discard();try{stage(decode(item.text));status('Проект проверен. Подтвердите замену в предварительном просмотре выше.');el('projectPreview').scrollIntoView({block:'nearest'});}catch(e){status('Проект не прошёл полную проверку. Текущие данные сохранены.',true)}};
  el('libraryExport').onclick=()=>{const item=picked();if(item)download(item.text,'hoi4-planner-project.json')};
  el('libraryBackup').onclick=()=>{if(rawBackup!==null)download(rawBackup,'hoi4-planner-library-backup.json')};
  el('libraryTrashExport').onclick=()=>{if(trash)download(trash.text,'hoi4-planner-project.json')};

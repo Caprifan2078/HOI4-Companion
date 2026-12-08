@@ -41,7 +41,7 @@ jobs:
       - name: Build and verify independent Library Preview
         run: |
           python planner-ui/library-preview.py
-          echo '09c7f99e69d7e45546d400baf88c969416e89d1da8a427bb441ec3bba7334d5c  planner-ui/HOI4_Frontage_Planner_Library_Preview.html' | sha256sum -c -
+          echo '3540fe7ff4383baf3545410f0c6c3f337703a6f404b885d421a6600af82753fa  planner-ui/HOI4_Frontage_Planner_Library_Preview.html' | sha256sum -c -
           python tools/check_html.py planner-ui/HOI4_Frontage_Planner_Library_Preview.html
           python qa/check_ids.py planner-ui/HOI4_Frontage_Planner_Library_Preview.html
       - name: Retain separate library preview

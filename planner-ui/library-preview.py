@@ -29,8 +29,9 @@ def build():
     preview = app[app.index(start):app.index(end)+len(end)]
     extended = replace_once(app, preview, 'stage(data);')
     anchor = '  clear();\n})();'
-    hook = '  function stage(data){++revision;clear();$(\'projectFile\').value=\'\';'+preview+'}\n'
-    extended = replace_once(extended, anchor, hook + '  clear();\n  mountPlannerLibrary({capture,stage,decode:decodePlannerProject});\n})();')
+    hook = '  function discard(){++revision;clear();$(\'projectFile\').value=\'\';message(\'Предварительный просмотр закрыт.\');}\n'
+    hook += '  function stage(data){discard();'+preview+'}\n'
+    extended = replace_once(extended, anchor, hook + '  clear();\n  mountPlannerLibrary({capture,stage,discard,decode:decodePlannerProject});\n})();')
     page = replace_once(page, app, extended)
     code = (ROOT.parent / 'adapters/planner-library-store.js').read_text(encoding='utf-8') + '\n' + (ROOT / 'library-app.js').read_text(encoding='utf-8')
     if '</script' in code.lower():
