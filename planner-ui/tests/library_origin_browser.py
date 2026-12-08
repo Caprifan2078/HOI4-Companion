@@ -62,7 +62,9 @@ def project(n):
 def setup(page):
     page.goto(url,wait_until="domcontentloaded")
     frame=page.frame_locator("#planner")
-    frame.locator("body").wait_for()
+    # The synthetic iframe intentionally has an empty, zero-height body.
+    # Wait for DOM attachment; the following check verifies channel readiness.
+    frame.locator("body").wait_for(state="attached")
     frame.locator("body").evaluate("async e=>{for(let i=0;i<100&&!window.ask;i++)await new Promise(r=>setTimeout(r,25));if(!window.ask)throw Error('channel unavailable')}")
     return frame
 def call(frame,action,**fields):
